@@ -1,0 +1,23 @@
+{
+  "name": "real-estate-calculator",
+  "version": "1.0.0",
+  "description": "Real Estate Price Calculator with Vue.js",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js"
+  },
+  "keywords": [
+    "real-estate",
+    "vue",
+    "denmark"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5"
+  },
+  "devDependencies": {
+    "serve": "^14.2.1"
+  }
+}

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real Estate Calculator</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+</head>
+<body>
+    <div id="app">
+        <div class="container">
+            <h1>Real Estate Price Calculator</h1>
+            <p class="subtitle">Get average square meter prices from Boligsiden</p>
+            
+            <div class="form-section">
+                <div class="input-group">
+                    <label for="zipcode">Zip Code:</label>
+                    <div class="zipcode-input-wrapper">
+                        <input 
+                            type="text" 
+                            id="zipcode" 
+                            v-model="zipcode"
+                            placeholder="e.g., 8381" 
+                            maxlength="4" 
+                            pattern="\d{4}"
+                            @keypress.enter="fetchAddresses">
+                        <button 
+                            type="button" 
+                            class="btn-search" 
+                            @click="fetchAddresses"
+                            :disabled="loadingAddresses || !zipcode || zipcode.length !== 4">
+                            <span v-if="!loadingAddresses">🔍 Search Addresses</span>
+                            <span v-else>Loading...</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div v-if="availableStreets.length > 0" class="streets-section">
+                    <div class="section-header">
+                        <h3>Available Streets ({{ availableStreets.filter(s => s.selected).length }}/{{ availableStreets.length }} selected)</h3>
+                        <div class="selection-buttons">
+                            <button type="button" class="btn-mini" @click="selectAllStreets">Select All</button>
+                            <button type="button" class="btn-mini" @click="deselectAllStreets">Deselect All</button>
+                        </div>
+                    </div>
+                    <div class="streets-grid">
+                        <label 
+                            v-for="(street, index) in availableStreets" 
+                            :key="index"
+                            class="street-checkbox">
+                            <input 
+                                type="checkbox" 
+                                v-model="street.selected">
+                            <span>{{ street.name }}</span>
+                        </label>
+                    </div>
+                </div>
+
+                <button 
+                    type="button" 
+                    class="btn-primary" 
+                    @click="handleSubmit"
+                    :disabled="loading">
+                    Get Prices
+                </button>
+            </div>
+
+            <div v-if="loading" class="loading">
+                <div class="spinner"></div>
+                <p>Fetching data...</p>
+            </div>
+
+            <div v-if="errorMessage" class="error">{{ errorMessage }}</div>
+            
+            <div v-if="salesData.length > 0" class="results-section">
+                <h2>Property Sales Data (OIS.dk)</h2>
+                <p class="subtitle">Found {{ getTotalSalesCount() }} sales from {{ salesData.length }} properties</p>
+                
+                <!-- Average Price Display -->
+                <div v-if="getAverageAdjustedPricePerSqm()" class="average-price">
+                    <h3>Average Adjusted Price per m² (Today): {{ formatCurrency(getAverageAdjustedPricePerSqm()) }}</h3>
+                </div>
+                
+                <!-- Filters -->
+                <div class="filters-section">
+                    <h3>Filters</h3>
+                    <div class="filters-grid">
+                        <div class="filter-group">
+                            <label for="minSize">Min Size (m²):</label>
+                            <input type="number" id="minSize" v-model="minSize" placeholder="e.g., 50">
+                        </div>
+                        <div class="filter-group">
+                            <label for="maxSize">Max Size (m²):</label>
+                            <input type="number" id="maxSize" v-model="maxSize" placeholder="e.g., 200">
+                        </div>
+                        <div class="filter-group">
+                            <label>Transfer Types:</label>
+                            <div class="transfer-types-checkboxes">
+                                <label v-for="type in getUniqueTransferTypes()" :key="type" class="checkbox-label">
+                                    <input type="checkbox" :value="type" v-model="selectedTransferTypes">
+                                    <span>{{ type }}</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="filter-group">
+                            <label for="trimPercentile">Trim Outliers (%):</label>
+                            <input type="number" id="trimPercentile" v-model.number="trimPercentile" placeholder="e.g., 5" min="0" max="49" step="1">
+                            <small>Remove top & bottom % outliers</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="sales-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Address</th>
+                                <th>Date</th>
+                                <th>Sales Price</th>
+                                <th>Size (m²)</th>
+                                <th>Price per m²</th>
+                                <th>Adjusted Price (Today)</th>
+                                <th>Adjusted Price per m² (Today)</th>
+                                <th>Transfer Type</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="(row, index) in getAllSalesFlattened()" :key="index">
+                                <td>{{ row.address }}</td>
+                                <td>{{ row.date }}</td>
+                                <td><strong>{{ row.price }}</strong></td>
+                                <td>{{ row.size }}</td>
+                                <td><strong>{{ row.pricePerSqm }}</strong></td>
+                                <td><strong>{{ row.adjustedPrice }}</strong></td>
+                                <td><strong>{{ row.adjustedPricePerSqm }}</strong></td>
+                                <td>{{ row.transferType }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
