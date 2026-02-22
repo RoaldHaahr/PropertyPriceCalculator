@@ -295,7 +295,7 @@ createApp({
         
         async fetchStatsForZipcode(zipcode) {
             try {
-                const response = await fetch('/api/boligsiden/stats', {
+                const response = await fetch('/api/boliga/stats', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'

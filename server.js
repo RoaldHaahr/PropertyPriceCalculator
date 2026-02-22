@@ -721,7 +721,7 @@ app.get('/api/ois/GetSalg', async (req, res) => {
 });
 
 // Proxy endpoint for Boliga.dk API (price statistics)
-app.post('/api/boligsiden/stats', async (req, res) => {
+app.post('/api/boliga/stats', async (req, res) => {
     try {
         const zipcode = req.body.zipcode;
         
@@ -779,7 +779,7 @@ app.listen(PORT, () => {
     console.log(`\n✅ Proxy endpoints ready:`);
     console.log(`   - GET  /api/dawa/adresser (Dataforsyningen)`);
     console.log(`   - GET  /api/ois/salg (OIS.dk)`);
-    console.log(`   - POST /api/boligsiden/stats (Boligsiden)`);
+    console.log(`   - POST /api/boliga/stats (Boliga.dk)`);
     console.log(`\n💾 Caching enabled:`);
     console.log(`   - Properties: ${PROPERTIES_CACHE}`);
     console.log(`   - Sales: ${SALES_CACHE}`);
